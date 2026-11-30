@@ -1,0 +1,30 @@
+:host {
+  display: block;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e3e7ee;
+  border-top: 4px solid #5b6b82;
+  font-family: system-ui, sans-serif;
+}
+
+.card--warning { border-top-color: #e0a100; }
+.card--success { border-top-color: #1f9254; }
+.card--danger { border-top-color: #c8372d; }
+
+.value {
+  font-size: 26px;
+  font-weight: 700;
+  color: #10233f;
+}
+
+.label {
+  font-size: 13px;
+  color: #5b6b82;
+}

@@ -1,0 +1,28 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: leave-service
+  datasource:
+    url: jdbc:h2:mem:leaves;DB_CLOSE_DELAY=-1
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+  rabbitmq:
+    # Overridden with SPRING_RABBITMQ_HOST / _USERNAME / _PASSWORD in Docker and Kubernetes
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

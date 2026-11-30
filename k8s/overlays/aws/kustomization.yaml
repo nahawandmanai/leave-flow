@@ -1,0 +1,22 @@
+# AWS (EKS) overlay: images come from Amazon ECR and the web app gets a public load balancer.
+# The deploy workflow sets the real ECR registry and tag with "kustomize edit set image".
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: leave-flow/leave-service
+    newName: ACCOUNT_ID.dkr.ecr.eu-west-3.amazonaws.com/leave-flow/leave-service
+    newTag: latest
+  - name: leave-flow/notification-service
+    newName: ACCOUNT_ID.dkr.ecr.eu-west-3.amazonaws.com/leave-flow/notification-service
+    newTag: latest
+  - name: leave-flow/web
+    newName: ACCOUNT_ID.dkr.ecr.eu-west-3.amazonaws.com/leave-flow/web
+    newTag: latest
+patches:
+  - path: web-loadbalancer.yaml
+  - path: pull-always.yaml
+    target:
+      kind: Deployment
+      labelSelector: "app in (leave-service,notification-service,web)"

@@ -1,0 +1,30 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: notification-service
+  rabbitmq:
+    # Overridden with SPRING_RABBITMQ_HOST / _USERNAME / _PASSWORD in Docker and Kubernetes
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    listener:
+      simple:
+        # Retry a failing message 3 times, then send it to the dead-letter queue (no infinite requeue loop)
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

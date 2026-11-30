@@ -1,0 +1,26 @@
+:host {
+  display: inline-block;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font: 600 12px/1.6 system-ui, sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.badge--pending {
+  background: #fff4d6;
+  color: #8a5a00;
+}
+
+.badge--approved {
+  background: #dcf5e6;
+  color: #146c3a;
+}
+
+.badge--rejected {
+  background: #fde2e1;
+  color: #a1251d;
+}

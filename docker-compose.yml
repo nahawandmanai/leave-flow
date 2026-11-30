@@ -1,0 +1,52 @@
+# Runs the whole LeaveFlow stack locally: docker compose up --build
+# Web UI:            http://localhost:3000
+# RabbitMQ console:  http://localhost:15672 (leaveflow / leaveflow)
+
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: leaveflow
+      RABBITMQ_DEFAULT_PASS: leaveflow
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  leave-service:
+    build: ./backend/leave-service
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: leaveflow
+      SPRING_RABBITMQ_PASSWORD: leaveflow
+    ports:
+      - "8080:8080"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  notification-service:
+    build: ./backend/notification-service
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: leaveflow
+      SPRING_RABBITMQ_PASSWORD: leaveflow
+    ports:
+      - "8081:8081"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - leave-service
+      - notification-service

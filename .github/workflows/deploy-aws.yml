@@ -1,0 +1,52 @@
+name: Deploy to AWS (EKS)
+
+# Run manually from the Actions tab once the AWS setup in infra/aws/README.md is done.
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write # GitHub OIDC -> AWS IAM role, no long-lived AWS keys stored in GitHub
+  contents: read
+
+env:
+  AWS_REGION: eu-west-3
+  CLUSTER_NAME: leave-flow
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push images to Amazon ECR
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          TAG: ${{ github.sha }}
+        run: |
+          docker build -t "$REGISTRY/leave-flow/leave-service:$TAG" backend/leave-service
+          docker build -t "$REGISTRY/leave-flow/notification-service:$TAG" backend/notification-service
+          docker build -t "$REGISTRY/leave-flow/web:$TAG" -f web/Dockerfile .
+          for image in leave-service notification-service web; do
+            docker push "$REGISTRY/leave-flow/$image:$TAG"
+          done
+
+      - name: Deploy to EKS
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          TAG: ${{ github.sha }}
+        run: |
+          aws eks update-kubeconfig --name "$CLUSTER_NAME" --region "$AWS_REGION"
+          sed -i "s#ACCOUNT_ID.dkr.ecr.eu-west-3.amazonaws.com#$REGISTRY#; s#newTag: latest#newTag: $TAG#" k8s/overlays/aws/kustomization.yaml
+          kubectl apply -k k8s/overlays/aws
+          for deployment in rabbitmq leave-service notification-service web; do
+            kubectl -n leave-flow rollout status "deployment/$deployment" --timeout=300s
+          done
+          kubectl -n leave-flow get service web

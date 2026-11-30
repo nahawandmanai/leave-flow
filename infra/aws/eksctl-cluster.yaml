@@ -1,0 +1,25 @@
+# Small EKS cluster for the LeaveFlow demo.
+# Create:  eksctl create cluster -f infra/aws/eksctl-cluster.yaml
+# Delete:  eksctl delete cluster -f infra/aws/eksctl-cluster.yaml
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: leave-flow
+  region: eu-west-3 # Paris
+  tags:
+    project: leave-flow
+
+iam:
+  withOIDC: true
+
+accessConfig:
+  authenticationMode: API_AND_CONFIG_MAP
+
+managedNodeGroups:
+  - name: default
+    instanceType: t3.medium
+    desiredCapacity: 2
+    minSize: 1
+    maxSize: 3
+    volumeSize: 20
