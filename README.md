@@ -1,5 +1,7 @@
 # LeaveFlow
 
+[![CI](https://github.com/nahawandmanai/leave-flow/actions/workflows/ci.yml/badge.svg)](https://github.com/nahawandmanai/leave-flow/actions/workflows/ci.yml)
+
 A small full-stack HR application for **submitting, approving and tracking employee leave requests**.
 It's an event-driven microservices project built with **Java / Spring Boot, RabbitMQ, React, StencilJS,
 Docker, Kubernetes and AWS (EKS)**.
